@@ -1,7 +1,6 @@
 ﻿using PixiEditor.ChangeableDocument.Enums;
-using Drawie.Backend.Core.Numerics;
-using Drawie.Backend.Core.Vector;
-using Drawie.Numerics;
+using PixiEditor.DrawingApi.Core.Numerics;
+using PixiEditor.DrawingApi.Core.Surface.Vector;
 
 namespace PixiEditor.ChangeableDocument.Changes.Selection;
 
@@ -29,7 +28,7 @@ internal class SelectEllipse_UpdateableChange : UpdateableChange
     {
         originalPath = new VectorPath(target.Selection.SelectionPath);
         documentConstraint = new VectorPath();
-        documentConstraint.AddRect((RectD)new RectI(VecI.Zero, target.Size));
+        documentConstraint.AddRect(new RectI(VecI.Zero, target.Size));
         return true;
     }
 
@@ -37,7 +36,7 @@ internal class SelectEllipse_UpdateableChange : UpdateableChange
     {
         using var ellipsePath = new VectorPath() { FillType = PathFillType.EvenOdd };
         if (!borders.IsZeroArea)
-            ellipsePath.AddOval((RectD)borders);
+            ellipsePath.AddOval(borders);
 
         using var inConstraint = ellipsePath.Op(documentConstraint!, VectorPathOp.Intersect);
 

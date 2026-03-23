@@ -1,7 +1,5 @@
-﻿using PixiEditor.ChangeableDocument.Changeables.Graph.Nodes;
-using PixiEditor.ChangeableDocument.ChangeInfos.Root;
-using Drawie.Backend.Core.Numerics;
-using Drawie.Numerics;
+﻿using PixiEditor.ChangeableDocument.ChangeInfos.Root;
+using PixiEditor.DrawingApi.Core.Numerics;
 
 namespace PixiEditor.ChangeableDocument.Changes.Root;
 
@@ -14,7 +12,6 @@ internal class Crop_Change : ResizeBasedChangeBase
     {
         this.rect = rect;
     }
-
 
     public override bool InitializeAndValidate(Document target)
     {
@@ -35,17 +32,14 @@ internal class Crop_Change : ResizeBasedChangeBase
 
         target.ForEveryMember((member) =>
         {
-            if (member is ImageLayerNode layer)
+            if (member is Layer layer)
             {
-                layer.ForEveryFrame((frame, id) =>
-                {
-                    Resize(frame, id, rect.Size, rect.Pos * -1, deletedChunks);
-                });
+                Resize(layer.LayerImage, layer.GuidValue, rect.Size, rect.Pos * -1, deletedChunks);
             }
-            if (member.EmbeddedMask is null)
+            if (member.Mask is null)
                 return;
 
-            Resize(member.EmbeddedMask, member.Id, rect.Size, rect.Pos * -1, deletedMaskChunks);
+            Resize(member.Mask, member.GuidValue, rect.Size, rect.Pos * -1, deletedMaskChunks);
         });
         
         ignoreInUndo = false;

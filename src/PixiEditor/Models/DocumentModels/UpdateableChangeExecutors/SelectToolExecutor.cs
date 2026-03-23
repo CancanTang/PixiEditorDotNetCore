@@ -1,28 +1,29 @@
-﻿using PixiEditor.ChangeableDocument.Actions;
-using PixiEditor.ChangeableDocument.Actions.Generated;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using ChunkyImageLib.DataHolders;
+using PixiEditor.ChangeableDocument.Actions;
 using PixiEditor.ChangeableDocument.Enums;
-using Drawie.Backend.Core.Numerics;
-using PixiEditor.Models.Handlers.Toolbars;
-using PixiEditor.Models.Handlers.Tools;
-using PixiEditor.Models.Position;
-using PixiEditor.Models.Tools;
-using Drawie.Numerics;
-using PixiEditor.Models.Controllers.InputDevice;
-using PixiEditor.Views.Overlays.SelectionOverlay;
+using PixiEditor.DrawingApi.Core.Numerics;
+using PixiEditor.Models.Enums;
+using PixiEditor.ViewModels.SubViewModels.Tools.Tools;
+using PixiEditor.ViewModels.SubViewModels.Tools.ToolSettings.Toolbars;
 
 namespace PixiEditor.Models.DocumentModels.UpdateableChangeExecutors;
 #nullable enable
 internal class SelectToolExecutor : UpdateableChangeExecutor
 {
-    private ISelectToolHandler? toolViewModel;
-    private IToolbar? toolbar;
+    private SelectToolViewModel? toolViewModel;
+    private Toolbar? toolbar;
     private VecI startPos;
     private SelectionShape selectShape;
     private SelectionMode selectMode;
 
     public override ExecutionState Start()
     {
-        toolViewModel = GetHandler<ISelectToolHandler>();
+        toolViewModel = ViewModelMain.Current?.ToolsSubViewModel.GetTool<SelectToolViewModel>();
         toolbar = toolViewModel?.Toolbar;
 
         if (toolViewModel is null || toolbar is null)
@@ -52,13 +53,13 @@ internal class SelectToolExecutor : UpdateableChangeExecutor
         _ => throw new NotImplementedException(),
     };
 
-    public override void OnPixelPositionChange(VecI pos, MouseOnCanvasEventArgs args)
+    public override void OnPixelPositionChange(VecI pos)
     {
         IAction action = CreateUpdateAction(selectShape, RectI.FromTwoPixels(startPos, pos), selectMode);
         internals!.ActionAccumulator.AddActions(action);
     }
 
-    public override void OnLeftMouseButtonUp(VecD argsPositionOnCanvas)
+    public override void OnLeftMouseButtonUp()
     {
         IAction action = CreateEndAction(selectShape);
         internals!.ActionAccumulator.AddFinishedActions(action);
@@ -67,7 +68,6 @@ internal class SelectToolExecutor : UpdateableChangeExecutor
 
     public override void ForceStop()
     {
-
         IAction action = CreateEndAction(selectShape);
         internals!.ActionAccumulator.AddFinishedActions(action);
     }
